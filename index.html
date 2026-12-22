@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Como posso te ajudar?</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="scripts/ui-effects.js" defer></script>
+    <script src="scripts/notifications.js" defer></script>
+    <script src="scripts/search.js" defer></script>
+    <script src="scripts/quick-access-storage.js" defer></script>
+    <script src="scripts/quick-access-favicon.js" defer></script>
+    <script src="scripts/quick-access.js" defer></script>
+    <script src="scripts/voice-search.js" defer></script>
+    <script src="scripts/image-search.js" defer></script>
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <div
+        class="site-notification"
+        id="site-notification"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        hidden
+    ></div>
+    <header>
+        <nav aria-label="Navegação principal">
+            <button class="customize-button" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="m14 6 4 4M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z"></path>
+                </svg>
+                <span>Personalizar</span>
+            </button>
+            <button class="login-button" type="button">
+                <span class="plus-icon" aria-hidden="true">+</span>
+                <span>Fazer login</span>
+            </button>
+        </nav>
+    </header>
+
+    <main>
+        <section aria-labelledby="titulo-pesquisa">
+            <h1 id="titulo-pesquisa">
+                <span id="search-logo">Pesquisar<span class="animated-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></span>
+                <span id="search-query-title" hidden></span>
+            </h1>
+
+            <form action="/resultados" method="get" role="search">
+                <label for="termo-pesquisa">Pesquisar na web</label>
+                <div class="search-box" id="search-box">
+                    <input
+                        type="search"
+                        id="termo-pesquisa"
+                        name="q"
+                        placeholder="Digite sua pesquisa"
+                    >
+                    <div class="search-image-attachment" id="search-image-attachment" hidden>
+                        <img id="search-image-thumbnail" alt="Miniatura da imagem anexada à pesquisa">
+                        <button
+                            class="search-image-remove"
+                            id="remove-search-image"
+                            type="button"
+                            aria-label="Remover imagem da pesquisa"
+                            title="Remover imagem"
+                        >
+                            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                <path d="m4 4 8 8m0-8-8 8"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <button class="ai-button" type="button"><span>Pesquisar com IA</span></button>
+                    <button
+                        class="icon-button image-search-button"
+                        id="image-search-button"
+                        type="button"
+                        aria-label="Pesquisar por imagem"
+                        aria-pressed="false"
+                        title="Pesquisar por imagem"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"></path>
+                            <circle cx="12" cy="13" r="3.5"></circle>
+                        </svg>
+                    </button>
+                    <button
+                        class="icon-button voice-search-button"
+                        id="voice-search-button"
+                        type="button"
+                        aria-label="Pesquisar por áudio"
+                        aria-pressed="false"
+                        title="Pesquisar por áudio"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <rect x="9" y="3" width="6" height="12" rx="3"></rect>
+                            <path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"></path>
+                        </svg>
+                    </button>
+                    <button class="submit-button" type="submit" aria-label="Pesquisar" title="Pesquisar">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <circle cx="10.8" cy="10.8" r="6.8"></circle>
+                            <path d="m16 16 4.5 4.5"></path>
+                        </svg>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section aria-labelledby="titulo-acesso-rapido">
+            <h2 id="titulo-acesso-rapido">Acesso rápido</h2>
+            <ul id="quick-access-list">
+                <li class="add-shortcut-item">
+                    <button class="add-shortcut" id="open-quick-access-dialog" type="button">
+                        <span class="add-shortcut-icon" aria-hidden="true">+</span>
+                        <span>Adicionar acesso</span>
+                    </button>
+                </li>
+            </ul>
+            <div class="quick-access-actions">
+                <button
+                    class="remove-accesses-button"
+                    id="toggle-removal-mode"
+                    type="button"
+                    aria-pressed="false"
+                    hidden
+                >Retirar acessos</button>
+            </div>
+        </section>
+    </main>
+
+    <dialog id="quick-access-dialog" aria-labelledby="quick-access-dialog-title">
+        <div class="dialog-content">
+            <h2 id="quick-access-dialog-title">Adicionar acesso rápido</h2>
+            <p>Informe o endereço da página que deseja adicionar.</p>
+            <form id="quick-access-form">
+                <label for="quick-access-url">Link do site</label>
+                <input
+                    type="text"
+                    id="quick-access-url"
+                    name="url"
+                    inputmode="url"
+                    placeholder="exemplo.com"
+                    autocomplete="url"
+                    required
+                >
+                <p class="dialog-status" id="quick-access-dialog-status" role="status" aria-live="polite"></p>
+                <div class="dialog-actions">
+                    <button class="dialog-cancel" type="button">Cancelar</button>
+                    <button class="dialog-submit" type="submit" disabled>Adicionar</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <dialog id="voice-search-dialog" aria-labelledby="voice-search-dialog-title">
+        <div class="dialog-content">
+            <h2 id="voice-search-dialog-title">Pesquisa por áudio</h2>
+            <p>Você parou de falar. Deseja falar mais alguma coisa ou pesquisar?</p>
+            <p class="voice-search-transcript" id="voice-search-transcript"></p>
+            <div class="dialog-actions">
+                <button class="dialog-cancel" id="voice-search-more" type="button">Falar mais</button>
+                <button class="dialog-submit" id="voice-search-submit" type="button">Pesquisar</button>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog id="image-search-dialog" aria-labelledby="image-search-dialog-title">
+        <div class="dialog-content">
+            <h2 id="image-search-dialog-title">Pesquisar por imagem</h2>
+            <p>Como deseja adicionar uma imagem?</p>
+            <div class="image-search-options">
+                <button class="image-option-button" id="image-from-computer" type="button">Do computador</button>
+                <button class="image-option-button" id="image-from-camera" type="button">Usar câmera</button>
+            </div>
+
+            <p class="image-drop-question">Quer anexar um arquivo?</p>
+            <label class="image-dropzone" id="image-dropzone" for="image-file-input" tabindex="0" role="button">
+                <span class="image-dropzone-icon" aria-hidden="true">↓</span>
+                <span>Arraste uma imagem e solte aqui ou clique para escolher</span>
+                <input id="image-file-input" type="file" accept="image/*" hidden>
+            </label>
+
+            <div class="image-camera-panel" id="image-camera-panel" hidden>
+                <video
+                    id="image-camera-preview"
+                    autoplay
+                    muted
+                    playsinline
+                    aria-label="Pré-visualização da câmera"
+                ></video>
+                <button class="image-option-button" id="capture-image" type="button" disabled>Tirar foto</button>
+            </div>
+
+            <div class="image-preview-panel" id="image-preview-panel" hidden>
+                <img id="image-preview" alt="Pré-visualização da imagem anexada">
+                <p id="image-file-name"></p>
+                <button class="image-remove-button" id="remove-image" type="button">Remover imagem</button>
+            </div>
+
+            <p class="dialog-status" id="image-search-status" role="status" aria-live="polite"></p>
+            <div class="dialog-actions">
+                <button class="dialog-cancel" id="close-image-search" type="button">Fechar</button>
+            </div>
+        </div>
+    </dialog>
+</body>
+</html>
