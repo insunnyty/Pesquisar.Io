@@ -40,9 +40,9 @@ Pesquisar/
 ├── style.css                  # Estilos
 ├── script.js                  # Inicialização da página inicial
 ├── scripts/                   # Módulos JavaScript da interface
+├── .gitignore                 # Ignora saídas compiladas e arquivos locais sensíveis
 └── backend/
-    ├── src/main/java/         # Código-fonte Java
-    └── out/                   # Classes compiladas
+    └── src/main/java/         # Código-fonte Java
 ```
 
 ## Requisitos
@@ -129,12 +129,12 @@ java --add-modules jdk.httpserver `
 A saída esperada será parecida com:
 
 ```text
-MetaBuscador iniciado em http://localhost:8080/
+MetaBuscador iniciado em http://127.0.0.1:8080/
 ```
 
 Abra no navegador:
 
-- http://localhost:8080/
+- http://127.0.0.1:8080/
 
 Para parar o servidor, volte ao PowerShell e pressione `Ctrl+C`.
 
@@ -199,48 +199,11 @@ export BRAVE_API_KEY="COLOQUE_AQUI_SUA_CHAVE"
 java --add-modules jdk.httpserver -cp backend/out metasearch.Main
 ```
 
-Abra http://localhost:8080/ no navegador.
+Abra http://127.0.0.1:8080/ no navegador.
 
-## Usar em outro computador da mesma rede
+## Isolamento de rede
 
-O servidor escuta na porta `8080` e pode ser acessado por outros dispositivos da mesma rede.
-
-Descubra o endereço IPv4 do computador servidor no Windows:
-
-```powershell
-ipconfig
-```
-
-Procure o endereço indicado em **Endereço IPv4** da conexão ativa. No outro computador ou celular, abra:
-
-```text
-http://IP_DO_SERVIDOR:8080/
-```
-
-Exemplo:
-
-```text
-http://192.168.0.25:8080/
-```
-
-No servidor Windows, caso o firewall bloqueie o acesso, execute o PowerShell como administrador e permita temporariamente ou permanentemente a porta:
-
-```powershell
-netsh advfirewall firewall add rule `
-  name="MetaBuscador 8080" `
-  dir=in `
-  action=allow `
-  protocol=TCP `
-  localport=8080
-```
-
-Remova a regra quando não precisar mais:
-
-```powershell
-netsh advfirewall firewall delete rule name="MetaBuscador 8080"
-```
-
-Use o compartilhamento somente em redes confiáveis. Atualmente o projeto não possui autenticação, HTTPS nem proteção contra abuso.
+O backend escuta somente em `127.0.0.1`, por isso não aceita conexões de outros computadores da rede. Essa restrição evita expor um serviço sem autenticação nem HTTPS. Para disponibilizar o projeto em rede ou na internet, use uma implantação apropriada com HTTPS, autenticação, limites de requisições e uma política de origem explícita.
 
 ## API de pesquisa
 
@@ -253,7 +216,7 @@ GET /search?q=<termo>
 Exemplo no PowerShell:
 
 ```powershell
-curl.exe --get "http://localhost:8080/search" `
+curl.exe --get "http://127.0.0.1:8080/search" `
   --data-urlencode "q=Java"
 ```
 
@@ -312,7 +275,7 @@ O servidor procura `index.html` a partir do diretório atual e percorre os diret
 ### `Não foi possível conectar ao backend`
 
 - Confirme que o comando Java continua em execução no terminal.
-- Abra http://localhost:8080/search?q=teste.
+- Abra http://127.0.0.1:8080/search?q=teste.
 - Confirme que a porta `8080` não está sendo usada por outro processo.
 - Não abra a página HTML diretamente pelo arquivo. Use o servidor HTTP Java.
 
@@ -340,4 +303,7 @@ Depois recompile o projeto e reinicie o servidor. Se a porta mudar, atualize as 
 - A consulta é armazenada temporariamente em um cache em memória por até 10 minutos.
 - Consultas são enviadas aos provedores externos Brave e Wikipédia.
 - O servidor não usa autenticação.
-- O servidor não deve ser exposto diretamente à internet sem HTTPS, restrição de origem, limite de requisições e controle de acesso.
+- O servidor escuta apenas em `127.0.0.1`; a interface e a API usam a mesma origem e CORS não é habilitado.
+- As respostas incluem CSP, proteção contra framing, política de permissões e `Referrer-Policy: no-referrer`.
+- O `.gitignore` exclui arquivos de ambiente/credenciais e a saída compilada do Java.
+- Para disponibilizar o servidor na rede ou na internet, use uma implantação apropriada com HTTPS, autenticação e limite de requisições.

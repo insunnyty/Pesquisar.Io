@@ -22,10 +22,10 @@ javac --release 21 --add-modules jdk.httpserver -encoding UTF-8 -d .\backend\out
 java --add-modules jdk.httpserver -cp .\backend\out metasearch.Main
 ```
 
-O servidor inicia em `http://localhost:8080/` e serve também a interface do projeto. Abra essa URL e pesquise; os resultados aparecem em uma página separada. Para testar somente a API:
+O servidor inicia em `http://127.0.0.1:8080/` e serve também a interface do projeto. Abra essa URL e pesquise; os resultados aparecem em uma página separada. Para testar somente a API:
 
 ```powershell
-curl.exe --get "http://localhost:8080/search" --data-urlencode "q=Java"
+curl.exe --get "http://127.0.0.1:8080/search" --data-urlencode "q=Java"
 ```
 
 Exemplo de resposta:
@@ -47,12 +47,14 @@ Exemplo de resposta:
 }
 ```
 
-O endpoint aceita `GET /search?q=...` e preflight `OPTIONS`. Consultas vazias ou maiores que 256 caracteres recebem HTTP 400. Se os dois provedores falharem, recebe HTTP 503; falhas individuais não impedem o outro provedor de responder.
+O endpoint aceita `GET /search?q=...`. Consultas vazias ou maiores que 256 caracteres recebem HTTP 400. Se os dois provedores falharem, recebe HTTP 503; falhas individuais não impedem o outro provedor de responder.
 
 ## Privacidade e operação
 
 - O serviço não registra IP do cliente, cookies, User-Agent do cliente ou consultas em logs.
 - A consulta é mantida apenas no cache em memória por até 10 minutos, como chave normalizada, e é removida após expirar.
 - Para responder, a consulta é enviada à Brave e à Wikipédia. Esses provedores recebem a consulta e podem processá-la de acordo com suas próprias políticas; o servidor envia a eles o IP de saída do servidor.
-- O CORS está aberto (`*`) para facilitar o MVP e não usa credenciais. Em produção, restrinja as origens e adicione controle de uso/limites para proteger a chave da Brave.
-- O servidor usa a porta 8080. Não exponha publicamente sem HTTPS, controle de tráfego e configuração de CORS apropriada.
+- O servidor escuta apenas em `127.0.0.1`; a interface e a API são da mesma origem e CORS não é habilitado.
+- As respostas incluem Content Security Policy, proteção contra framing, política de permissões e `Referrer-Policy: no-referrer`.
+- O `.gitignore` exclui arquivos locais de ambiente/credenciais e `backend/out/`.
+- Para disponibilizar o servidor na rede ou na internet, use uma implantação apropriada com HTTPS, autenticação e limites de requisições.

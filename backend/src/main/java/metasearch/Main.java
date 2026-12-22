@@ -39,7 +39,7 @@ public final class Main {
         );
         Aggregator aggregator = new Aggregator(engines, new SimpleCache());
         Path webRoot = findWebRoot();
-        HttpServer server = HttpServer.create(new InetSocketAddress(PORT), 0);
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", PORT), 0);
         server.createContext("/search", exchange -> handleSearch(exchange, aggregator));
         server.createContext("/", exchange -> serveStatic(exchange, webRoot));
         var executor = Executors.newVirtualThreadPerTaskExecutor();
@@ -50,23 +50,17 @@ public final class Main {
             executor.close();
         }));
         server.start();
-        System.out.printf("MetaBuscador iniciado em http://localhost:%d/%n", PORT);
+        System.out.printf("MetaBuscador iniciado em http://127.0.0.1:%d/%n", PORT);
     }
 
     private static void handleSearch(HttpExchange exchange, Aggregator aggregator) throws IOException {
-        addCorsHeaders(exchange);
-        if (exchange.getRequestMethod().equals("OPTIONS")) {
-            exchange.getResponseHeaders().set("Allow", "GET, OPTIONS");
-            exchange.sendResponseHeaders(204, -1);
-            exchange.close();
-            return;
-        }
+        addSecurityHeaders(exchange);
         if (!exchange.getRequestURI().getPath().equals("/search")) {
             sendJson(exchange, 404, Map.of("error", "Endpoint não encontrado."));
             return;
         }
         if (!exchange.getRequestMethod().equals("GET")) {
-            exchange.getResponseHeaders().set("Allow", "GET, OPTIONS");
+            exchange.getResponseHeaders().set("Allow", "GET");
             sendJson(exchange, 405, Map.of("error", "Use o método GET."));
             return;
         }
@@ -98,12 +92,24 @@ public final class Main {
         }
     }
 
-    private static void addCorsHeaders(HttpExchange exchange) {
-        exchange.getResponseHeaders().set("Access-Control-Allow-Origin", "*");
-        exchange.getResponseHeaders().set("Access-Control-Allow-Methods", "GET, OPTIONS");
-        exchange.getResponseHeaders().set("Access-Control-Allow-Headers", "Accept, Content-Type");
+    private static void addSecurityHeaders(HttpExchange exchange) {
         exchange.getResponseHeaders().set("Cache-Control", "no-store");
         exchange.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
+        exchange.getResponseHeaders().set("X-Frame-Options", "DENY");
+        exchange.getResponseHeaders().set("Referrer-Policy", "no-referrer");
+        exchange.getResponseHeaders().set(
+            "Permissions-Policy",
+            "camera=(self), microphone=(self), geolocation=()"
+        );
+        exchange.getResponseHeaders().set(
+            "Content-Security-Policy",
+            "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; "
+                + "form-action 'self'; script-src 'self'; "
+                + "style-src 'self' https://fonts.googleapis.com; "
+                + "font-src 'self' https://fonts.gstatic.com; "
+                + "img-src 'self' https: data: blob:; media-src 'self' blob:; "
+                + "connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com"
+        );
     }
 
     private static String readQueryParameter(String rawQuery, String parameterName) {
@@ -157,6 +163,7 @@ public final class Main {
     }
 
     private static void serveStatic(HttpExchange exchange, Path webRoot) throws IOException {
+        addSecurityHeaders(exchange);
         if (!exchange.getRequestMethod().equals("GET") && !exchange.getRequestMethod().equals("HEAD")) {
             exchange.getResponseHeaders().set("Allow", "GET, HEAD");
             sendText(exchange, 405, "Método não permitido.");
@@ -196,8 +203,6 @@ public final class Main {
 
         byte[] content = Files.readAllBytes(realTarget);
         exchange.getResponseHeaders().set("Content-Type", contentType(realTarget));
-        exchange.getResponseHeaders().set("Cache-Control", "no-store");
-        exchange.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
         if (exchange.getRequestMethod().equals("HEAD")) {
             exchange.sendResponseHeaders(200, -1);
         } else {
